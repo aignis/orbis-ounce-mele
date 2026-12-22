@@ -1,0 +1,32 @@
+# Build outputs & binaries
+out/
+dist/
+*.nro
+*.elf
+*.nso
+*.o
+*.a
+*.so
+*.bin
+*.pak
+*.pkg
+
+# Caches & scratch
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+*.tmp
+
+# Game assets (never commit proprietary data)
+data/
+assets/
+savedata/
+*.xxx
+*.upk
+*.bik
+*.pcc
+
+# Local secrets / env
+.env
+token.txt
