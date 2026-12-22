@@ -42,10 +42,11 @@ git submodule update --init --recursive
 
 ## Status
 
-Initial clean split from `me1-sw2` (`refactor/o2o-phase1`, commit `0607fdb45`):
-- `deps/orbis-ounce` points to the public `orbis-ounce` submodule (`main`).
+Clean split from `me1-sw2` (`refactor/o2o-phase1`, commit `0607fdb45`):
+- `deps/orbis-ounce` points to the public `orbis-ounce` submodule (`main`, Phase 4).
 - Game-specific files are consolidated under `games/me1/`.
-- Next steps: complete Phase 3 (weak callbacks for remaining `ue3_*` / `me1_occl_no_wait` hooks in `orbis-ounce`) and Phase 4 (declarative per-game patch manifest).
+- `games/me1/tune_menu/me1_tune_hooks.cpp` implements `o2o_tune_get_game_hooks()` (verified with `test_tune_menu_core: ALL PASSED`).
+- `games/me1/patches/me1-compose-patches.json` holds the declarative ELF patches for `compose.py --patches`.
 
 ## License
 
