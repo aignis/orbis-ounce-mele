@@ -52,3 +52,13 @@ A source grep is not a full runtime dispatch proof. The shim uses operation enum
 1. Inspect the complete `ME2/LTCG-BioGame.elf` import records and confirm each library/NID association (the comparison report supplies counts; preserve the original import metadata if available).
 2. Trace the HLE operation registration table and dispatch for the unresolved libc/kernel imports and AudioOut plural symbol.
 3. Implement or deliberately stub Ajm with documented return/async semantics, then test ME2 startup and audio playback on target hardware.
+
+## Follow-up verification: library metadata and audio paths
+
+The ELF import records distinguish the library and module identifiers: `DT_SCE_IMPORT_LIB` (tag `0x61000015`) maps a library ID to the library name; the import symbol's `#<id>` suffix selects that library. The module tag `0x6100000f` is a separate field and must not be used to assign a NID to a library. The 24 names above are independently resolved from the NID column in `me1-sw2/data/aerolib.csv`; the library grouping follows the ME2 import record parser's library-ID mapping. The names themselves are not evidence of library assignment. In particular, standard C-looking names are not reclassified based on name.
+
+The repository also has a curated name list in `orbis-ounce/runtime/switch/source/lift_audio_imports.inc`. `lift_audio_diag.c` uses this list only to recognize and count calls whose names start `sceAjm`, `sceNgs2`, or `sceAudio3d`; it does not implement Ajm calls. `lift_dispatch.c` records the resulting diagnostic index around HLE dispatch. Thus the presence of Ajm names in the include file is telemetry vocabulary, not HLE coverage.
+
+The same distinction matters for AudioOut: public runtime source has real `sceAudioOutOutputs` and `sceAudioOutGetPortState` branches in `lift_hle_io.c` (around lines 659 and 724 respectively); the plural Outputs import is not merely an unknown alias. The path handles output parameters/port state, with audio operations recorded in diagnostics. `lift_audio_diag.c` is instrumentation, not the implementation. Exact runtime compatibility with ME2 call arguments/state remains untested.
+
+The `libc`/`libkernel` rows should therefore be read as the ELF-assigned libraries, not inferred from the resolved function spelling. Source evidence for exact handling of `sceKernelDlsym`, `sceKernelLoadStartModule`, and the ordinary C functions remains incomplete in this report; no successful support claim is made for those based only on the name database. Likewise, Ajm has no dispatch/provider evidence in the checked public build sources, despite being listed in the audio diagnostic include.
