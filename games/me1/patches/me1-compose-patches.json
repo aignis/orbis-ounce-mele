@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "game": "me1",
+  "game_tag": "ME1",
+  "corpus_count": 466,
+  "patches": [
+    {
+      "id": "dynres_final_copy_a_w",
+      "description": "FSceneView final copy A: redirect destination X from scaled +0x68 to pre-DynRes +0x70",
+      "variant_flag": "tune_menu",
+      "symbol": "L_fn_0x1229960_loc_0x122a955",
+      "delta": 300,
+      "expect_words": ["0x9101a290", "0xbc706b9e", "0x1e3e283e"],
+      "replace_words": ["0x9101c290"]
+    },
+    {
+      "id": "dynres_final_copy_a_h",
+      "description": "FSceneView final copy A: redirect destination Y from scaled +0x6c to pre-DynRes +0x74",
+      "variant_flag": "tune_menu",
+      "symbol": "L_fn_0x1229960_loc_0x122a955",
+      "delta": 324,
+      "expect_words": ["0x9101b290", "0xbc706b9e", "0x1e3e281e"],
+      "replace_words": ["0x9101d290"]
+    },
+    {
+      "id": "dynres_final_copy_b_w",
+      "description": "FSceneView final copy B: redirect destination X from scaled +0x68 to pre-DynRes +0x70",
+      "variant_flag": "tune_menu",
+      "symbol": "L_fn_0x1229960_loc_0x122ad6f",
+      "delta": 160,
+      "expect_words": ["0x9101a1b0", "0xbc706b9e", "0x1e3e283e"],
+      "replace_words": ["0x9101c1b0"]
+    },
+    {
+      "id": "dynres_final_copy_b_h",
+      "description": "FSceneView final copy B: redirect destination Y from scaled +0x6c to pre-DynRes +0x74",
+      "variant_flag": "tune_menu",
+      "symbol": "L_fn_0x1229960_loc_0x122ad6f",
+      "delta": 184,
+      "expect_words": ["0x9101b1b0", "0xbc706b9e", "0x1e3e281e"],
+      "replace_words": ["0x9101d1b0"]
+    },
+    {
+      "id": "dynres_host_feed_redirect",
+      "description": "Redirect native DynRes frame-time read from 0x276af60 (CP timestamps) to unused FSystemSettingsData+0x584 (0x277032c)",
+      "variant_flag": "tune_menu",
+      "symbol": "L_fn_0xe477e0_loc_0xe48dd5",
+      "delta": 0,
+      "expect_words": ["0xd295ec10", "0xf2a04ed0", "0xb8706b93"],
+      "replace_words": ["0xd2806590", "0xf2a04ef0"]
+    }
+  ]
+}
