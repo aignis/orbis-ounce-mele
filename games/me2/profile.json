@@ -1,0 +1,17 @@
+{
+  "id": "me2",
+  "dump_dir": "ME2",
+  "elf": "ME2/LTCG-BioGame.elf",
+  "guest_image": {
+    "path": "guest_image.bin",
+    "size": 44175360
+  },
+  "process_param": "0x2600000",
+  "entry_guest_va": "0x80",
+  "tls_modules": [
+    { "id": 1, "image_offset": "0x2600060", "init_size": "0x0", "total_size": "0x20", "alignment": "0x8", "tls_offset": "0x20" },
+    { "id": 2, "image_offset": "0x27d4020", "init_size": "0x0", "total_size": "0x40", "alignment": "0x8", "tls_offset": "0x60" },
+    { "id": 3, "image_offset": "0x2a18020", "init_size": "0x180", "total_size": "0x480", "alignment": "0x10", "tls_offset": "0x4e0" }
+  ],
+  "enable_game_hooks": false
+}

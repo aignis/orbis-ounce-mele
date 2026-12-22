@@ -810,7 +810,13 @@ void me1_register_system_settings(TuneMenuCore& core) {
         d.kind = SettingKind::Enum;
         d.hot_apply = true;
         d.original_value = SettingValue::make_enum(0);
-        d.performance_value = SettingValue::make_enum(0);
+        d.quality_value = SettingValue::make_enum(30);
+        d.has_quality_value = true;
+        d.balanced_value = SettingValue::make_enum(40);
+        d.has_balanced_value = true;
+        d.performance_value = SettingValue::make_enum(60);
+        d.handheld_value = SettingValue::make_enum(40);
+        d.has_handheld_value = true;
         d.portable_value = SettingValue::make_enum(40);
         d.has_portable_value = true;
         d.enum_options = {{0, "Off"}, {60, "60"}, {40, "40"}, {30, "30"}};
@@ -873,6 +879,28 @@ void me1_register_system_settings(TuneMenuCore& core) {
                 d.float_max = sp.f_max;
                 d.float_step = sp.f_step;
                 break;
+        }
+        if (d.key == "DynResMaxPct" || d.key == "DynResMaxPctQuality" || d.key == "DynResFixedPct") {
+            d.quality_value = SettingValue::make_float(100.0f);
+            d.has_quality_value = true;
+            d.balanced_value = SettingValue::make_float(83.33f);
+            d.has_balanced_value = true;
+            d.performance_value = SettingValue::make_float(66.67f);
+            d.handheld_value = SettingValue::make_float(66.67f);
+            d.has_handheld_value = true;
+        }
+        if (d.key == "DynResUseFixedScale") {
+            d.quality_value = SettingValue::make_bool(true);
+            d.has_quality_value = true;
+            d.balanced_value = SettingValue::make_bool(true);
+            d.has_balanced_value = true;
+            d.handheld_value = SettingValue::make_bool(true);
+            d.has_handheld_value = true;
+        }
+        if (d.key == "DynResFixedPct") {
+            // Profile targets such as 83.33% (900p) need finer steps than the
+            // old 8.33% menu stride so named-profile detection stays exact.
+            d.float_step = 0.01f;
         }
         d.current_value = d.original_value;
         core.add_setting(d);

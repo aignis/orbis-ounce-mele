@@ -1,4 +1,4 @@
-#include "tune_menu_core.h"
+﻿#include "tune_menu_core.h"
 #include "tune_menu_bridge.h"
 
 static int test_mode = 1;
@@ -53,6 +53,8 @@ TuneMenuCore make_sample_menu(const std::string& cfg_path, const std::string& fl
     dyn_res.kind = SettingKind::Bool;
     dyn_res.hot_apply = true;
     dyn_res.original_value = SettingValue::make_bool(false);
+    dyn_res.quality_value = SettingValue::make_bool(true);
+    dyn_res.has_quality_value = true;
     dyn_res.performance_value = SettingValue::make_bool(true);
     dyn_res.current_value = dyn_res.original_value;
     menu.add_setting(dyn_res);
@@ -69,6 +71,10 @@ TuneMenuCore make_sample_menu(const std::string& cfg_path, const std::string& fl
     scale.float_step = 0.10f;
     scale.float_unit = "x";
     scale.original_value = SettingValue::make_float(1.00f);
+    scale.quality_value = SettingValue::make_float(0.90f);
+    scale.has_quality_value = true;
+    scale.balanced_value = SettingValue::make_float(0.80f);
+    scale.has_balanced_value = true;
     scale.performance_value = SettingValue::make_float(0.70f);
     scale.current_value = scale.original_value;
     menu.add_setting(scale);
@@ -182,22 +188,22 @@ void test_presets() {
     assert(menu.active_preset() == PresetKind::Original);
     assert(menu.diff_from_original_count() == 0);
 
-    // Open and press X: Original -> Performance
+    // Open and press X: Original -> Quality
     menu.set_open(true);
     menu.update_input(Btn_X, 1.0);
     menu.update_input(Btn_None, 1.1);
-    assert(menu.active_preset() == PresetKind::Performance);
-    assert(menu.diff_from_original_count() == 3);
+    assert(menu.active_preset() == PresetKind::Quality);
+    assert(menu.diff_from_original_count() == 2);
     assert(menu.find_setting("gpu.dyn_res")->current_value.b == true);
-    assert(near(menu.find_setting("gpu.res_scale")->current_value.f, 0.70f));
-    assert(menu.find_setting("cpu.sched_mode")->current_value.i == 1);
+    assert(near(menu.find_setting("gpu.res_scale")->current_value.f, 0.90f));
+    assert(menu.find_setting("cpu.sched_mode")->current_value.i == 0);
 
-    // Modify one setting -> Custom (2 diffs from Original after restoring dyn_res)
+    // Modify a preset value -> Custom.
     menu.set_value("gpu.dyn_res", SettingValue::make_bool(false), 1.2);
     assert(menu.active_preset() == PresetKind::Custom);
-    assert(menu.diff_from_original_count() == 2);
+    assert(menu.diff_from_original_count() == 1);
 
-    // Cycle X: Custom -> Original -> Performance -> Custom (restores custom snapshot!)
+    // Cycle X: Custom -> Original -> Quality -> Custom (restores custom snapshot!)
     menu.update_input(Btn_X, 1.3);
     menu.update_input(Btn_None, 1.4);
     assert(menu.active_preset() == PresetKind::Original);
@@ -205,14 +211,16 @@ void test_presets() {
 
     menu.update_input(Btn_X, 1.5);
     menu.update_input(Btn_None, 1.6);
-    assert(menu.active_preset() == PresetKind::Performance);
+    assert(menu.active_preset() == PresetKind::Quality);
 
     menu.update_input(Btn_X, 1.7);
     menu.update_input(Btn_None, 1.8);
+    assert(menu.active_preset() == PresetKind::Balanced);
+    assert(near(menu.find_setting("gpu.res_scale")->current_value.f, 0.80f));
+    menu.set_value("gpu.dyn_res", SettingValue::make_bool(true), 1.9);
     assert(menu.active_preset() == PresetKind::Custom);
-    assert(menu.find_setting("gpu.dyn_res")->current_value.b == false);
-    assert(near(menu.find_setting("gpu.res_scale")->current_value.f, 0.70f));
-    assert(menu.find_setting("cpu.sched_mode")->current_value.i == 1);
+    assert(menu.find_setting("gpu.dyn_res")->current_value.b == true);
+    assert(menu.find_setting("cpu.sched_mode")->current_value.i == 0);
 }
 
 void test_persistence_and_heartbeat() {
@@ -460,8 +468,8 @@ void test_me1_fixed_resolution() {
     TuneMenuCore menu(MenuConfig{});
     me1_register_system_settings(menu);
     menu.apply_preset(PresetKind::Performance);
-    assert(menu.find_setting("sw2.fps_limit")->current_value.i == 0);
-    assert(menu.find_setting("DynResFixedPct")->current_value.f == 66.66f);
+    assert(menu.find_setting("sw2.fps_limit")->current_value.i == 60);
+    assert(menu.find_setting("DynResFixedPct")->current_value.f == 66.67f);
     assert(menu.find_setting("DynResUseFixedScale")->current_value.b == true);
     me1_enqueue_modified_settings(menu);
     me1_flush_pending_writes(1);
@@ -575,14 +583,14 @@ void test_me1_original_auto_dynres() {
     me1_enqueue_modified_settings(menu);
     me1_flush_pending_writes(24);
     assert(me1_read_guest_setting("DynResUseFixedScale", v) && v.b);
-    assert(me1_read_guest_setting("DynResFixedPct", v) && near(v.f, 66.66));
+    assert(me1_read_guest_setting("DynResFixedPct", v) && near(v.f, 66.67));
     assert(!me1_dynres_is_auto_mode());
 
     menu.apply_preset(PresetKind::Portatil);
     me1_enqueue_modified_settings(menu);
     me1_flush_pending_writes(25);
     assert(me1_read_guest_setting("DynResUseFixedScale", v) && v.b);
-    assert(me1_read_guest_setting("DynResFixedPct", v) && near(v.f, 66.66));
+    assert(me1_read_guest_setting("DynResFixedPct", v) && near(v.f, 66.67));
     assert(!me1_dynres_is_auto_mode());
 
     menu.apply_preset(PresetKind::Original);
@@ -646,6 +654,28 @@ void test_me1_original_auto_dynres() {
     assert(me1_resolve_lang_orbis(lcfg) == 1);
     std::remove(lcfg.c_str());
     me1_set_system_lang_override_for_test(-1);
+}
+
+void test_me1_profiles() {
+    TuneMenuCore menu(MenuConfig{});
+    me1_register_system_settings(menu);
+    struct Expected { PresetKind profile; int fps; float pct; bool fixed; };
+    const Expected profiles[] = {
+        {PresetKind::Original, 0, 100.0f, false},
+        {PresetKind::Quality, 30, 100.0f, true},
+        {PresetKind::Balanced, 40, 83.33f, true},
+        {PresetKind::Performance, 60, 66.67f, true},
+        {PresetKind::Handheld, 40, 66.67f, true},
+    };
+    for (const auto& expected : profiles) {
+        menu.apply_preset(expected.profile);
+        assert(menu.active_preset() == expected.profile);
+        assert(menu.find_setting("sw2.fps_limit")->current_value.i == expected.fps);
+        assert(near(menu.find_setting("DynResFixedPct")->current_value.f, expected.pct));
+        assert(menu.find_setting("DynResUseFixedScale")->current_value.b == expected.fixed);
+    }
+    assert(menu.set_value("sw2.fps_limit", SettingValue::make_enum(30)));
+    assert(menu.active_preset() == PresetKind::Custom);
 }
 
 void test_me1_sweep_controller() {
@@ -753,6 +783,7 @@ static void test_bridge_refresh_and_modes() {
     me1_tune_present_tick(1, 10, 20, 100, 4, 3, 5);
     assert(tune_menu_bridge_snapshot(&first, 10));
     assert(first.active_preset == TUNE_MENU_PRESET_ORIGINAL && first.has_avg);
+    assert(std::string(first.active_profile) == "Original");
     for (int i = 1; i < 60; ++i) {
         const double t = 10 + i / 60.0;
         me1_tune_present_tick(i + 1, t, 30, 200, 8, 4, 6);
@@ -769,26 +800,41 @@ static void test_bridge_refresh_and_modes() {
     test_mode = 0;
     me1_tune_present_tick(62, 11.1, 30, 200, 8, 4, 6);
     assert(tune_menu_bridge_snapshot(&next, 11.1));
-    assert(next.active_preset == TUNE_MENU_PRESET_PORTABLE);
+    assert(next.active_preset == TUNE_MENU_PRESET_HANDHELD);
+    assert(std::string(next.active_profile) == "Handheld");
     test_mode = 1;
     me1_tune_present_tick(63, 11.2, 30, 200, 8, 4, 6);
     assert(tune_menu_bridge_snapshot(&next, 11.2));
     assert(next.active_preset == TUNE_MENU_PRESET_ORIGINAL);
-    // Deliberately swap the defaults so a fallback cannot satisfy the test.
-    TuneMenuCore favorite(MenuConfig{});
-    me1_register_system_settings(favorite);
-    favorite.apply_preset(PresetKind::Original);
-    assert(favorite.save_config(base + "-handheld.cfg"));
-    favorite.apply_preset(PresetKind::Portatil);
-    assert(favorite.save_config(base + "-docked.cfg"));
-    test_mode = 0;
-    me1_tune_present_tick(64, 11.3, 30, 200, 8, 4, 6);
-    assert(tune_menu_bridge_snapshot(&next, 11.3));
+    // Saving a favorite is explicit; temporary edits only update tune.cfg.
+    assert(tune_menu_bridge_save_favorite(true));
+    const std::string docked_saved = read_text_file(base + "-docked.cfg");
+    tune_menu_bridge_input(TUNE_MENU_BTN_STICK_L | TUNE_MENU_BTN_STICK_R, 11.25);
+    tune_menu_bridge_input(0, 11.26);
+    tune_menu_bridge_input(TUNE_MENU_BTN_X, 11.27); // Original -> Quality
+    tune_menu_bridge_input(0, 11.28);
+    assert(tune_menu_bridge_save_favorite(false));
+    const std::string handheld_saved = read_text_file(base + "-handheld.cfg");
+    assert(docked_saved != handheld_saved);
+    tune_menu_bridge_input(TUNE_MENU_BTN_X, 11.29); // temporary change
+    tune_menu_bridge_input(0, 11.30);
+    assert(read_text_file(base + "-docked.cfg") == docked_saved);
+    assert(read_text_file(base + "-handheld.cfg") == handheld_saved);
+    tune_menu_bridge_restore_defaults();
+    assert(tune_menu_bridge_snapshot(&next, 11.31));
     assert(next.active_preset == TUNE_MENU_PRESET_ORIGINAL);
+
+    test_mode = 0;
+    me1_tune_present_tick(64, 11.4, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11.3));
+    assert(next.active_preset == TUNE_MENU_PRESET_QUALITY);
+    tune_menu_bridge_restore_defaults();
+    assert(tune_menu_bridge_snapshot(&next, 11.45));
+    assert(next.active_preset == TUNE_MENU_PRESET_HANDHELD);
     test_mode = 1;
-    me1_tune_present_tick(65, 11.4, 30, 200, 8, 4, 6);
+    me1_tune_present_tick(65, 11.5, 30, 200, 8, 4, 6);
     assert(tune_menu_bridge_snapshot(&next, 11.4));
-    assert(next.active_preset == TUNE_MENU_PRESET_PORTABLE);
+    assert(next.active_preset == TUNE_MENU_PRESET_ORIGINAL);
     std::remove((base + "-handheld.cfg").c_str());
     std::remove((base + "-docked.cfg").c_str());
     std::remove((base + ".cfg").c_str());
@@ -805,6 +851,7 @@ int main() {
     test_baseline_skips_cold_start_until_scene_stabilizes();
     test_me1_table_queue_and_hot_cfg();
     test_me1_fixed_resolution();
+    test_me1_profiles();
     test_me1_original_auto_dynres();
     test_me1_sweep_controller();
     std::printf("test_tune_menu_core: ALL PASSED\n");

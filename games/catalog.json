@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "collection": "Mass Effect Legendary Edition",
+  "entries": [
+    {
+      "id": "me1",
+      "name": "Mass Effect 1",
+      "elf_relpath": "ME1/LTCG-BioGame.elf",
+      "status": "Supported",
+      "expected_sha256": "e6e610e7d4497e9b7867e9ca8288394499fba9cf7a9aed3c7bbeeca06bfa978b",
+      "build_config": "me1/build-config.json",
+      "notes_en": "Known executable hash verified",
+      "notes_es": "Hash conocido del ejecutable verificado"
+    },
+    {
+      "id": "me2",
+      "name": "Mass Effect 2",
+      "elf_relpath": "ME2/LTCG-BioGame.elf",
+      "status": "Experimental",
+      "profile": "me2/profile.json",
+      "notes_en": "Boot support is in progress",
+      "notes_es": "La compatibilidad de arranque está en desarrollo"
+    },
+    {
+      "id": "me3",
+      "name": "Mass Effect 3",
+      "elf_relpath": "ME3/LTCG-BioGame.elf",
+      "status": "Not yet supported",
+      "notes_en": "No build support yet",
+      "notes_es": "Aún no hay compatibilidad de compilación"
+    },
+    {
+      "id": "mele-launcher",
+      "name": "MELE Launcher",
+      "elf_relpath": "eboot.bin",
+      "is_launcher": true,
+      "status": "Unknown",
+      "notes_en": "Launcher executable; game ELFs are listed separately",
+      "notes_es": "Ejecutable lanzador; los ELF de los juegos aparecen por separado"
+    }
+  ]
+}
