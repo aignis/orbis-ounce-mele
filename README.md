@@ -25,7 +25,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Legal Disclaimer:** This repository contains **no** proprietary game files, firmware, SDK binaries, game screenshots, or cryptographic keys. You must provide your own legally dumped copy of *Mass Effect Legendary Edition*.
+> **Legal Disclaimer:** This repository contains **no** proprietary game files, firmware, SDK binaries, or cryptographic keys. You must provide your own legally dumped copy of *Mass Effect Legendary Edition*.
 
 ---
 
@@ -60,8 +60,11 @@
 - Open / close the live Tune Menu overlay: **`L3 + R3`**
 - Toggle HUD-only (FPS / frame time / resolution / preset / `APM=0`): **`L + R + Plus`**
 
-> [!TIP]
-> *Screenshot placeholder:* This repository avoids committing copyrighted game captures. To display a local capture in your fork, place it at `docs/screenshots/tunemenu.png` and link it here.
+| Options Menu · 59.9 FPS @ 1080p · Switch Icons (`A=Cross`) | Clean `Quit Game` Dialog · 60.0 FPS · `APM=0` |
+| :---: | :---: |
+| ![ME1 Options menu with HUD and Switch icons](docs/screenshots/me1-options-hud-switch-icons.jpg) | ![ME1 Quit Game dialog at 60 FPS](docs/screenshots/me1-quit-dialog-60fps.jpg) |
+
+> *Captured directly on Nintendo Switch 2 (`TUNEMENU12-CONTROL-ME1`, docked, `APM=0`). Note: `TUNEMENU13` / `O2O-CLEAN-ME1` upgrades these button icons with 4×-supersampled anti-aliasing.*
 
 ---
 
@@ -138,7 +141,7 @@ To link a full playable `.nro`, provide locally:
 
 ## ⚠️ Known Issues & Roadmap
 
-- **Wizard end-to-end build:** `build_me1.bat` currently runs steps 1–4 (dump check, logo extraction, toolchain check, `.nacp` generation) and prints exact SD copy steps; running `PS4Recomp` corpus generation and `build/build_nro.py` directly from the button is planned.
+- **Wizard full corpus assembly:** `build_me1.bat` defaults to English (with a live `EN / ES` switch) and supports `--run-corpus` (`PS4Recomp`) and `--build-dir` (`build_nro.py` end-to-end link); assembling `code_*.s` → `.o` automatically via `assemble-lift.ps1` can be wired as a next step.
 - **LE Launcher:** paused; `BWLogo1.bik` intro renders (413 frames verified), but Scaleform hits an oversized `MeshCache::allocBuffer` request before reaching the menu.
 - **ME2 & ME3:** not yet started.
 - **hbmenu author display:** `author: "aignis"` is written to all 16 NACP slots and passes `check_nro.py`, though some hbmenu builds may still display `"unknown author"`.
