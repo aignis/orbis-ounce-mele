@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "game": "me1",
+  "game_tag": "ME1",
+  "corpus_count": 466,
+  "orbis_ounce_submodule": "deps/orbis-ounce",
+  "patch_manifest": "games/me1/patches/me1-compose-patches.json",
+  "game_sources": {
+    "tune_menu": [
+      "games/me1/tune_menu/me1_system_settings_table.cpp",
+      "games/me1/tune_menu/me1_tune_hooks.cpp"
+    ],
+    "tune_menu_include_dirs": [
+      "games/me1/tune_menu"
+    ],
+    "runtime": [
+      "games/me1/runtime/fn_f76190_native.c",
+      "games/me1/runtime/fn_f76190_wrap.S",
+      "games/me1/runtime/me1_occl_no_wait_wrap.S",
+      "games/me1/runtime/ue3_bp_shadow_prod.c",
+      "games/me1/runtime/ue3_bp_shadow_prod.S",
+      "games/me1/runtime/ue3_native_depth_prod.c",
+      "games/me1/runtime/ue3_native_depth_prod.S",
+      "games/me1/runtime/ue3_native_occl_prod.c",
+      "games/me1/runtime/ue3_native_occl_prod.S",
+      "games/me1/runtime/ue3_scene_snapshot.c",
+      "games/me1/runtime/ue3_scene_snapshot.S",
+      "games/me1/runtime/ue3_scene_caller_trace.c",
+      "games/me1/runtime/ue3_scene_caller_trace.S"
+    ],
+    "renderer": [
+      "games/me1/renderer/me1_depth_to_r32_pass.cpp",
+      "games/me1/renderer/ue3_native_depth_pass.cpp"
+    ],
+    "renderer_include_dirs": [
+      "games/me1/renderer"
+    ]
+  },
+  "external_inputs": {
+    "description": "User-supplied proprietary/recompiled artifacts not stored in Git.",
+    "required": [
+      "corpus_dir (466 lifted code_*.o objects matching corpus.json)",
+      "providers_dir (3 static provider archives matching providers.json)"
+    ],
+    "optional": [
+      "nacp (NACP metadata file passed via compose.py --nacp)",
+      "icon (256x256 icon passed via compose.py --icon)",
+      "reference_dir (optional baseline for binary comparison via compose.py --reference-dir)"
+    ]
+  }
+}
