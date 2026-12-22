@@ -57,3 +57,7 @@ const tune_menu::O2oTuneGameHooks kMe1TuneHooks{
 extern "C" const tune_menu::O2oTuneGameHooks* o2o_tune_get_game_hooks(void) {
     return &kMe1TuneHooks;
 }
+
+extern "C" const char* o2o_get_app_version(void) {
+    return "0.2.3";
+}
