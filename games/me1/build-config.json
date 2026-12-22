@@ -12,13 +12,11 @@
   "dump_hint_en": "MELE dump root folder (containing ME1/LTCG-BioGame.elf and sce_sys/icon0.png)",
   "dump_hint": "Raíz del dump de MELE (donde está ME1/LTCG-BioGame.elf y sce_sys/icon0.png)",
   "dump_required_paths": [
-    "ME1"
+    "ME1/BioGame"
   ],
+  "dump_elf_sha256": "e6e610e7d4497e9b7867e9ca8288394499fba9cf7a9aed3c7bbeeca06bfa978b",
   "dump_elf_candidates": [
-    "ME1/LTCG-BioGame.elf",
-    "ME1.canonical.elf",
-    "eboot.bin",
-    "Image0/eboot.bin"
+    "ME1/LTCG-BioGame.elf"
   ],
   "sd_copy_instructions_en": [
     "1. NRO:        copy {nro_name} -> sdmc:/switch/{nro_name}",

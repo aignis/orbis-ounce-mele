@@ -1,4 +1,9 @@
 #include "tune_menu_core.h"
+#include "tune_menu_bridge.h"
+
+static int test_mode = 1;
+extern "C" int o2o_get_docked_mode() { return test_mode; }
+extern "C" void me1_tune_present_tick(uint64_t, double, double, double, double, double, double);
 #include "me1_system_settings_table.h"
 
 #include <array>
@@ -738,7 +743,61 @@ void test_me1_sweep_controller() {
 
 }  // namespace
 
+static void test_bridge_refresh_and_modes() {
+    char dir[] = "/tmp/o2o-bridge-XXXXXX";
+    assert(mkdtemp(dir));
+    const auto base = std::string(dir) + "/tune";
+    tune_menu_bridge_init((base + ".cfg").c_str(), (base + ".flag").c_str());
+    tune_menu_bridge_set_hud_only(true);
+    TuneMenuUiSnapshot first{}, next{};
+    me1_tune_present_tick(1, 10, 20, 100, 4, 3, 5);
+    assert(tune_menu_bridge_snapshot(&first, 10));
+    assert(first.active_preset == TUNE_MENU_PRESET_ORIGINAL && first.has_avg);
+    for (int i = 1; i < 60; ++i) {
+        const double t = 10 + i / 60.0;
+        me1_tune_present_tick(i + 1, t, 30, 200, 8, 4, 6);
+        tune_menu_bridge_input(0, t);
+        assert(tune_menu_bridge_snapshot(&next, t));
+        assert(next.revision == first.revision && next.now_s == first.now_s);
+        assert(next.avg_ms == first.avg_ms && next.avg_fps == first.avg_fps);
+        assert(next.point_count == first.point_count);
+        assert(!std::memcmp(next.points, first.points, sizeof(first.points)));
+    }
+    me1_tune_present_tick(61, 11, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11));
+    assert(next.avg_ms > first.avg_ms && next.now_s == 11);
+    test_mode = 0;
+    me1_tune_present_tick(62, 11.1, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11.1));
+    assert(next.active_preset == TUNE_MENU_PRESET_PORTABLE);
+    test_mode = 1;
+    me1_tune_present_tick(63, 11.2, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11.2));
+    assert(next.active_preset == TUNE_MENU_PRESET_ORIGINAL);
+    // Deliberately swap the defaults so a fallback cannot satisfy the test.
+    TuneMenuCore favorite(MenuConfig{});
+    me1_register_system_settings(favorite);
+    favorite.apply_preset(PresetKind::Original);
+    assert(favorite.save_config(base + "-handheld.cfg"));
+    favorite.apply_preset(PresetKind::Portatil);
+    assert(favorite.save_config(base + "-docked.cfg"));
+    test_mode = 0;
+    me1_tune_present_tick(64, 11.3, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11.3));
+    assert(next.active_preset == TUNE_MENU_PRESET_ORIGINAL);
+    test_mode = 1;
+    me1_tune_present_tick(65, 11.4, 30, 200, 8, 4, 6);
+    assert(tune_menu_bridge_snapshot(&next, 11.4));
+    assert(next.active_preset == TUNE_MENU_PRESET_PORTABLE);
+    std::remove((base + "-handheld.cfg").c_str());
+    std::remove((base + "-docked.cfg").c_str());
+    std::remove((base + ".cfg").c_str());
+    std::remove((base + ".flag").c_str());
+    rmdir(dir);
+}
+
 int main() {
+    test_bridge_refresh_and_modes();
     test_navigation_and_editing();
     test_presets();
     test_persistence_and_heartbeat();

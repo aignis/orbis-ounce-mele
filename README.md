@@ -6,7 +6,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Game-ME1%20(CUSA19500)-0B5ED7?style=for-the-badge" alt="ME1 CUSA19500">
-  <img src="https://img.shields.io/badge/Version-0.2.2-6F42C1?style=for-the-badge" alt="Version 0.2.2">
+  <img src="https://img.shields.io/badge/Version-0.2.5-6F42C1?style=for-the-badge" alt="Version 0.2.5">
   <img src="https://img.shields.io/badge/Target-60%20FPS%20%40%201080p-2EA043?style=for-the-badge" alt="60 FPS 1080p">
   <img src="https://img.shields.io/badge/Clocks-APM%3D0%20(No%20OC)-0EA5E9?style=for-the-badge" alt="APM=0 No OC">
   <img src="https://img.shields.io/badge/License-GPL--3.0-2EA043?style=for-the-badge" alt="GPL-3.0">
@@ -35,7 +35,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Mass Effect 1** | US (`UP0006-CUSA19500_00-METR000000000000`) | `A0100-V0100` (v1.00) | `ME1/LTCG-BioGame.elf` (`45.8 MB`) | ![Playable](https://img.shields.io/badge/Status-Playable-2EA043?style=flat-square) Docked & handheld |
 | **LE Launcher** | US (`CUSA19500`) | `A0100-V0100` | `eboot.bin` (`9.4 MB`) | ![In Progress](https://img.shields.io/badge/Status-Paused-D29922?style=flat-square) Intro renders; Scaleform loop open |
-| **Mass Effect 2** | US (`CUSA19500`) | — | — | ![Planned](https://img.shields.io/badge/Status-Not%20Started-6E7681?style=flat-square) |
+| **Mass Effect 2** | US (`CUSA19500`) | — | — | [Static assessment](docs/me2-compatibility.md) |
 | **Mass Effect 3** | US (`CUSA19500`) | — | — | ![Planned](https://img.shields.io/badge/Status-Not%20Started-6E7681?style=flat-square) |
 
 > [!NOTE]
@@ -58,7 +58,7 @@
 ## 🎛️ Tune Menu & Screenshots
 
 - Open / close the live Tune Menu overlay: **`L3 + R3`**
-- Toggle HUD-only (FPS / frame time / resolution / preset / `APM=0`): **`L + R + Plus`**
+- Cycle minimal, debug and hidden HUD: **`L + R + Plus`**
 
 | Options Menu · 59.9 FPS @ 1080p · Switch Icons (`A=Cross`) | Clean `Quit Game` Dialog · 60.0 FPS · `APM=0` |
 | :---: | :---: |
@@ -70,15 +70,17 @@
 
 ## 🪄 Quick Start (Windows Wizard)
 
+Install Pillow in the Python environment running the wizard (`python -m pip install Pillow`). NRO generation requires a prepared WSL build directory and existing build inputs. A clean-clone build from the dump alone is still in development. Use `build_me1.bat --check-only --dump "PATH"` for a preflight check.
+
 Double-click **[`build_me1.bat`](build_me1.bat)** (or run `python build_me1.py`).
 
-It launches the generic Draft B wizard in `deps/orbis-ounce/tools/o2o_wizard.py` preconfigured with [`VERSION`](VERSION) (`0.2.2`) and [`games/me1/build-config.json`](games/me1/build-config.json):
+It launches the English/Spanish wizard in `deps/orbis-ounce/tools/o2o_wizard.py` preconfigured with [`VERSION`](VERSION) (`0.2.5`) and [`games/me1/build-config.json`](games/me1/build-config.json):
 
 1. **Select your MELE dump root** (or click **`Elegir .elf…`** and pick `ME1/LTCG-BioGame.elf` — the wizard climbs to the dump root automatically).
 2. **Logo 256×256** is extracted immediately from `sce_sys/icon0.png` with a live preview.
 3. **Toolchain check** verifies `devkitA64`, `elf2nro`, `nacptool`, and `PS4Recomp`.
 4. **NACP metadata** is generated with `title`, `author: aignis`, and `version` from [`VERSION`](VERSION).
-5. **Exact SD copy guide** is displayed at the end.
+5. **Final verification** checks the new NRO, metadata and embedded 256x256 baseline JPEG before publishing the file and displaying the SD copy guide.
 
 ---
 
@@ -87,7 +89,7 @@ It launches the generic Draft B wizard in `deps/orbis-ounce/tools/o2o_wizard.py`
 ```text
 sdmc:/
 ├── switch/
-│   └── O2O-ME1-v0.2.2.nro       # Generated NRO
+│   └── O2O-ME1-v0.2.5.nro       # Generated NRO
 └── me1/
     ├── ME1/                     # Copy from <dump>/ME1/ (BioGame/..., etc.)
     ├── tune-hot.cfg             # Created by Tune Menu (delete if upgrading from old presets)
@@ -111,7 +113,7 @@ git clone --recursive https://github.com/aignis/orbis-ounce-mele.git
 
 ```text
 orbis-ounce-mele/
-├── VERSION                          # Single source of truth for NRO version (0.2.2)
+├── VERSION                          # Single source of truth for NRO version (0.2.5)
 ├── build_me1.bat                    # Double-click Windows launcher for the wizard
 ├── build_me1.py                     # Python launcher forwarding to deps/orbis-ounce
 ├── deps/
@@ -143,7 +145,7 @@ To link a full playable `.nro`, provide locally:
 
 - **Wizard full corpus assembly:** `build_me1.bat` defaults to English (with a live `EN / ES` switch) and supports `--run-corpus` (`PS4Recomp`) and `--build-dir` (`build_nro.py` end-to-end link); assembling `code_*.s` → `.o` automatically via `assemble-lift.ps1` can be wired as a next step.
 - **LE Launcher:** paused; `BWLogo1.bik` intro renders (413 frames verified), but Scaleform hits an oversized `MeshCache::allocBuffer` request before reaching the menu.
-- **ME2 & ME3:** not yet started.
+- **ME2:** [static compatibility assessment](docs/me2-compatibility.md) only. **ME3:** not started.
 - **hbmenu author display:** `author: "aignis"` is written to all 16 NACP slots and passes `check_nro.py`, though some hbmenu builds may still display `"unknown author"`.
 - **Provenance JSONs:** historical build logs/pin JSONs inside `deps/orbis-ounce/build/noncorpus/` keep old build-machine path strings (`/home/icasula/...`) as provenance records (not credentials).
 
@@ -153,7 +155,7 @@ To link a full playable `.nro`, provide locally:
 
 Please attach **only non-proprietary diagnostic data**:
 
-1. **NRO metadata:** version (e.g. `v0.2.2`), `build_id`, SHA-256, and `orbis-ounce-mele` + `deps/orbis-ounce` commit SHAs.
+1. **NRO metadata:** version (e.g. `v0.2.5`), `build_id`, SHA-256, and `orbis-ounce-mele` + `deps/orbis-ounce` commit SHAs.
 2. **Runtime logs from SD:** `sdmc:/me1/runs/<build_id>/<run_id>/` (especially `t8-telemetry.log` and the final lines before a crash/hang), plus `tune-hot.cfg` and `lang.cfg` if present.
 3. **Environment & repro:** docked vs handheld, preset, scene/location, language, and steps to reproduce.
 
@@ -191,7 +193,7 @@ g++ -std=c++20 -O2 \
 | [**ooz**](https://github.com/powzix/ooz) | Kraken / Oodle decompression decoder used for UE3 archives (via `orbis-ounce`). | GPL-3.0 |
 | [**devkitPro / devkitA64 / libnx / libounce**](https://devkitpro.org/) | Switch 2 compiler toolchain, `elf2nro`, `nacptool`, and Horizon OS libraries. | GPL / ISC |
 | **Switch Button Icons [Essential pack] (Community)** | Vector SVG source for the 4×-supersampled anti-aliased Switch controller button icons (`A=Cross`). | Community pack |
-| [**Pillow**](https://python-pillow.org/) | Optional image resizing & live icon preview in `extract_icon.py` and the Windows wizard. | HPND |
+| [**Pillow**](https://python-pillow.org/) | Required JPEG conversion & live icon preview in `extract_icon.py` and the Windows wizard. | HPND |
 
 ---
 
