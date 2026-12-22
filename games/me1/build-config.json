@@ -9,15 +9,22 @@
   "orbis_ounce_submodule": "deps/orbis-ounce",
   "patch_manifest": "games/me1/patches/me1-compose-patches.json",
   "icon_extractor": "games/me1/extract_icon.py",
-  "dump_hint": "Raíz del dump de MELE (donde está eboot.bin / .elf y la carpeta ME1/)",
+  "dump_hint": "Raíz del dump de MELE (donde está ME1/LTCG-BioGame.elf y sce_sys/icon0.png)",
   "dump_required_paths": [
     "ME1"
   ],
   "dump_elf_candidates": [
+    "ME1/LTCG-BioGame.elf",
+    "ME1.canonical.elf",
     "eboot.bin",
-    "ME1/eboot.bin",
-    "Image0/eboot.bin",
-    "ME1.canonical.elf"
+    "Image0/eboot.bin"
+  ],
+  "sd_copy_instructions": [
+    "1. NRO:        copia {nro_name} -> sdmc:/switch/{nro_name}",
+    "2. Datos ME1:  copia <dump>/ME1/ -> sdmc:/me1/ME1/ (BioGame/..., etc.)",
+    "3. NO copiar:  ME2/, ME3/, eboot.bin ni el lanzador de Legendary Edition",
+    "4. Opcional:   borra sdmc:/me1/tune-hot.cfg si vienes de una versión anterior",
+    "5. Abrir:      lanza {nro_name} desde hbmenu (menú en juego: L3+R3)"
   ],
   "game_sources": {
     "tune_menu": [
