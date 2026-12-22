@@ -18,16 +18,16 @@ This maps the 24 ME2-only dynamic imports listed by the local ME1/ME2 ELF compar
 | libSceAjm | `dl+4eHSzUu4` | `sceAjmInitialize` | No handler/provider found. |
 | libSceAjm | `dmDybN--Fn8` | `sceAjmBatchJobControlBufferRa` | No handler/provider found. |
 | libSceAjm | `fFFkk0xfGWs` | `sceAjmBatchStartBuffer` | No handler/provider found. |
-| libc | `1FGvU0i9saQ` | `scePthreadMutexattrSetprotocol` | Generic pthread prefix path exists in shim; it returns success for matching names, so this is a no-op compatibility stub, not protocol behavior. |
-| libc | `FXPWHNk8Of0` | `scePthreadAttrGetschedparam` | Generic pthread prefix path exists and returns success; output semantics need inspection/validation. |
-| libc | `LwG8g3niqwA` | `sceKernelDlsym` | Specific dynamic symbol lookup implementation not confirmed in scanned shim; unresolved. |
-| libc | `cQke9UuBQOk` | `sceKernelMunmap` | Mentioned in shim operation path around memory release; needs exact implementation path verification. |
-| libc | `wzvqT4UqKX8` | `sceKernelLoadStartModule` | No specific implementation confirmed; unresolved. |
-| libkernel | `KdP-nULpuGw` | `fgets` | Standard C symbol name; library assignment is ELF-provided. A matching shim implementation was not confirmed. |
-| libkernel | `NL836gOLANs` | `fopen_s` | Standard C symbol name; matching shim implementation not confirmed. |
-| libkernel | `YNzNkJzYqEg` | `strncpy_s` | Standard C symbol name; matching implementation not confirmed. |
-| libkernel | `kHg45qPC6f0` | `strncat` | Standard C symbol name; matching implementation not confirmed. |
-| libkernel | `sOOMlZoy1pg` | `wcsrtombs` | Standard C symbol name; matching implementation not confirmed. |
+| libkernel | `1FGvU0i9saQ` | `scePthreadMutexattrSetprotocol` | Generic pthread prefix path exists in shim; it returns success for matching names, so this is a no-op compatibility stub, not protocol behavior. |
+| libkernel | `FXPWHNk8Of0` | `scePthreadAttrGetschedparam` | Generic pthread prefix path exists and returns success; output semantics need inspection/validation. |
+| libkernel | `LwG8g3niqwA` | `sceKernelDlsym` | Specific dynamic symbol lookup implementation not confirmed in scanned shim; unresolved. |
+| libkernel | `cQke9UuBQOk` | `sceKernelMunmap` | Mentioned in shim operation path around memory release; needs exact implementation path verification. |
+| libkernel | `wzvqT4UqKX8` | `sceKernelLoadStartModule` | No specific implementation confirmed; unresolved. |
+| libc | `KdP-nULpuGw` | `fgets` | Standard C symbol name; library assignment is ELF-provided. A matching shim implementation was not confirmed. |
+| libc | `NL836gOLANs` | `fopen_s` | Standard C symbol name; matching shim implementation not confirmed. |
+| libc | `YNzNkJzYqEg` | `strncpy_s` | Standard C symbol name; matching implementation not confirmed. |
+| libc | `kHg45qPC6f0` | `strncat` | Standard C symbol name; matching implementation not confirmed. |
+| libc | `sOOMlZoy1pg` | `wcsrtombs` | Standard C symbol name; matching implementation not confirmed. |
 | libSceAudioOut | `GrQ9s4IrNaQ` | `sceAudioOutGetPortState` | Shim has a named AudioOut handler with state output path (`sw_libc_shims125.c`, around line 3270); appears behaviorful, not just registration. |
 | libSceAudioOut | `w3PdaSTSwGE` | `sceAudioOutOutputs` | No matching `Outputs` handler seen; existing handler is `sceAudioOutOutput` singular. Verify whether signature/alias is covered before claiming support. |
 | libSceFios2 | `bDupEgbQ6Fk` | `sceFiosFileDeleteSync` | Fios handler covers generic delete operation via operation dispatch; it returns success without a demonstrated deletion for this path, so stub-like. |
@@ -35,7 +35,7 @@ This maps the 24 ME2-only dynamic imports listed by the local ME1/ME2 ELF compar
 
 ## Assignment checks and caveats
 
-The library column above is the ELF import assignment. The NID database provides names but not proof that a similarly named symbol is exported under a different library; names such as `fgets`, `fopen_s`, and `strncat` therefore remain assigned to `libkernel` as observed in the executable metadata. The given list groups 24 imports as 10 Ajm, 5 libc, 5 libkernel, 2 AudioOut, and 2 Fios2; this grouping agrees with the ME2-only import comparison.
+The library column above is the ELF import assignment, taken from the raw library ID metadata. The NID database resolves names only. In this image, `DT_SCE_IMPORT_LIB` (0x61000015) maps ID 56 to libc and ID 55 to libkernel; symbol suffix `#3#F` decodes to ID 55, while `#4#2` decodes to ID 56. This places the standard C symbols in libc and the `sce*` imports in libkernel. The 24 imports are grouped as 10 Ajm, 5 libkernel, 5 libc, 2 AudioOut, and 2 Fios2. This corrects the reversed libc/libkernel grouping in the earlier report text.
 
 A source grep is not a full runtime dispatch proof. The shim uses operation enums and name-to-operation tables, and some handlers are generic prefix fallbacks. Exact ABI, output structure semantics, module registration, and reachable dispatch for every NID still need confirming. In particular Ajm has no provider evidence, `sceAudioOutOutputs` differs from the singular existing handler, and Fios delete operations appear stubbed.
 
@@ -61,4 +61,5 @@ The repository also has a curated name list in `orbis-ounce/runtime/switch/sourc
 
 The same distinction matters for AudioOut: public runtime source has real `sceAudioOutOutputs` and `sceAudioOutGetPortState` branches in `lift_hle_io.c` (around lines 659 and 724 respectively); the plural Outputs import is not merely an unknown alias. The path handles output parameters/port state, with audio operations recorded in diagnostics. `lift_audio_diag.c` is instrumentation, not the implementation. Exact runtime compatibility with ME2 call arguments/state remains untested.
 
-The `libc`/`libkernel` rows should therefore be read as the ELF-assigned libraries, not inferred from the resolved function spelling. Source evidence for exact handling of `sceKernelDlsym`, `sceKernelLoadStartModule`, and the ordinary C functions remains incomplete in this report; no successful support claim is made for those based only on the name database. Likewise, Ajm has no dispatch/provider evidence in the checked public build sources, despite being listed in the audio diagnostic include.
+The libc/libkernel rows above use raw ELF library IDs, not inferred function spellings. Source evidence for exact handling of `sceKernelDlsym`, `sceKernelLoadStartModule`, and the ordinary C functions remains incomplete in this report; no successful support claim is made for those based only on the name database. Likewise, Ajm has no dispatch/provider evidence in the checked public build sources, despite being listed in the audio diagnostic include.
+
