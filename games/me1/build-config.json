@@ -9,8 +9,15 @@
   "orbis_ounce_submodule": "deps/orbis-ounce",
   "patch_manifest": "games/me1/patches/me1-compose-patches.json",
   "icon_extractor": "games/me1/extract_icon.py",
+  "dump_hint": "Raíz del dump de MELE (donde está eboot.bin / .elf y la carpeta ME1/)",
   "dump_required_paths": [
     "ME1"
+  ],
+  "dump_elf_candidates": [
+    "eboot.bin",
+    "ME1/eboot.bin",
+    "Image0/eboot.bin",
+    "ME1.canonical.elf"
   ],
   "game_sources": {
     "tune_menu": [
