@@ -40,3 +40,7 @@ The existing Switch runtime source is strongly ME1-wired. `orbis-ounce/runtime/s
 3. Run only a minimal PC bootstrap after creating a clean ME2 config/output directory; first success marker should be runtime init, then VFS/module init, then immediately before and after `recomp_enter_guest(ctx, fn_0x80)`. Do not claim boot from `hle_report.txt` alone.
 4. For Switch reuse, parameterize paths in `runtime_lift.c`, `lift_guest_arena.c`, and `lift_nro_io.c`; make TLS/process identity ME2-specific; leave ME1-only hooks disabled.
 
+
+## Cross-check against the 24 ME2-only imports
+
+A direct NID search of `out/me2-boot/lift/hle_report.txt` found **zero overlap** with the 24 ME2-only import NIDs listed in `me2-hle-coverage.md`. Thus the HLE report's 33 unresolved symbols are a separate set; their unresolved status says nothing about whether the 24 additional imports have correct runtime semantics. The no-overlap result is a static text comparison, not a runtime test.
