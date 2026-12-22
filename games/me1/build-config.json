@@ -2,9 +2,16 @@
   "schema_version": 1,
   "game": "me1",
   "game_tag": "ME1",
+  "title": "Mass Effect 1 (O2O)",
+  "author": "aignis",
+  "version_file": "VERSION",
   "corpus_count": 466,
   "orbis_ounce_submodule": "deps/orbis-ounce",
   "patch_manifest": "games/me1/patches/me1-compose-patches.json",
+  "icon_extractor": "games/me1/extract_icon.py",
+  "dump_required_paths": [
+    "ME1"
+  ],
   "game_sources": {
     "tune_menu": [
       "games/me1/tune_menu/me1_system_settings_table.cpp",
