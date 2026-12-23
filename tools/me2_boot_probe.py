@@ -18,7 +18,8 @@ QEMU = Path("/usr/bin/qemu-aarch64-static")
 SYSROOT = Path("/usr/aarch64-linux-gnu")
 
 
-def run_probe(nro: Path, out: Path, hosrun: Path = DEFAULT_HOSRUN, timeout: int = 60) -> dict:
+def run_probe(nro: Path, out: Path, hosrun: Path = DEFAULT_HOSRUN, timeout: int = 60,
+              guest_args: list[str] | None = None) -> dict:
     nro = nro.resolve()
     out = out.resolve()
     hosrun = hosrun.resolve()
@@ -41,7 +42,9 @@ def run_probe(nro: Path, out: Path, hosrun: Path = DEFAULT_HOSRUN, timeout: int 
         "HOS_CPU_CORES": "6",
         "LD_LIBRARY_PATH": str(hosrun.parent),
         "HOS_LOG_LEVEL": "info",
-        "HOS_ARGV": f"sdmc:/switch/{nro.name}",
+        # Keep argv[0] as the staged NRO path and forward explicit guest args.
+        # ME2's entry startup requires argv[1] to name the guest ELF image.
+        "HOS_ARGV": " ".join([f"sdmc:/switch/{nro.name}", *(guest_args or [])]),
         "HOS_BANK_MEMORY_SIZE": "0x140000000",
     })
     command = [str(QEMU), "-L", str(SYSROOT), str(hosrun), "--sdmc", str(sdmc), str(staged)]
@@ -84,9 +87,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "out" / "me2-probe")
     ap.add_argument("--hosrun", type=Path, default=DEFAULT_HOSRUN)
     ap.add_argument("--timeout", type=int, default=60)
+    ap.add_argument("--guest-arg", action="append", default=[],
+                    help="argument passed to the guest after argv[0] (repeatable)")
     args = ap.parse_args(argv)
     try:
-        result = run_probe(args.nro, args.out, args.hosrun, args.timeout)
+        result = run_probe(args.nro, args.out, args.hosrun, args.timeout, args.guest_arg)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"ME2_PROBE_SETUP_ERROR: {exc}", file=sys.stderr)
         return 2
