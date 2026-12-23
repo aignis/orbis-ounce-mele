@@ -58,6 +58,9 @@ extern "C" const tune_menu::O2oTuneGameHooks* o2o_tune_get_game_hooks(void) {
     return &kMe1TuneHooks;
 }
 
+#ifndef O2O_APP_VERSION
+#define O2O_APP_VERSION "0.2.5"
+#endif
 extern "C" const char* o2o_get_app_version(void) {
-    return "0.2.8";
+    return O2O_APP_VERSION;
 }
